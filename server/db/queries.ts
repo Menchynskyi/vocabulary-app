@@ -104,6 +104,12 @@ const clampRange = (value: number, min: number, max: number) =>
 const isValidAccuracyScore = (value: number) =>
   Number.isFinite(value) && Number.isInteger(value) && value >= 1 && value <= 100;
 
+const isValidPercentage = (value: number) =>
+  Number.isFinite(value) && value >= 0 && value <= 100;
+
+const isIntegerInRange = (value: number, min: number, max: number) =>
+  Number.isInteger(value) && value >= min && value <= max;
+
 const sanitizeCardsSettings = (settings: Partial<UserCardsSettings>) => {
   const parsedLatest = Number(settings.cardsListLatestLength);
   const parsedRandom = Number(settings.cardsListRandomLength);
@@ -464,6 +470,7 @@ export const createUserBlanksStats = async (accuracy: number) => {
   const user = auth();
 
   if (!user.userId) throw new Error("Unauthorized");
+  if (!isValidPercentage(accuracy)) throw new Error("Invalid blanks stats");
 
   try {
     const lastBlanksStats = await db.query.blanksStats.findFirst({
@@ -580,6 +587,9 @@ export const createUserCardsStats = async (wordsCompleted: number) => {
   const user = auth();
 
   if (!user.userId) throw new Error("Unauthorized");
+  if (!isIntegerInRange(wordsCompleted, 1, 100)) {
+    throw new Error("Invalid cards stats");
+  }
 
   try {
     await db.insert(cardsStats).values({
@@ -608,6 +618,13 @@ export const createUserMatchUpStats = async ({
   const user = auth();
 
   if (!user.userId) throw new Error("Unauthorized");
+  if (
+    !isValidPercentage(accuracy) ||
+    !isIntegerInRange(initialLives, matchUpLivesMin, matchUpLivesMax) ||
+    !isIntegerInRange(mistakes, 0, initialLives)
+  ) {
+    throw new Error("Invalid match-up stats");
+  }
 
   try {
     await db.insert(matchUpStats).values({

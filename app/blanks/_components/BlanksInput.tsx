@@ -181,7 +181,7 @@ export function BlanksInput({
           )}
           <HintButtons
             value={value}
-            word={wordObject.word}
+            notionId={wordObject.notionId}
             difficulty={difficulty}
             revealLetter={revealLetter}
           />

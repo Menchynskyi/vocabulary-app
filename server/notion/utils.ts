@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { WordObject } from "@/types";
 import {
   PageObjectResponse,
@@ -17,6 +18,24 @@ const isUkrainianTranslation =
 
 export const notionVocabularyDatabaseId =
   process.env.NOTION_VOCABULARY_DATA_SOURCE_ID || "";
+
+export const notionPageIdSchema = z
+  .string()
+  .regex(/^[0-9a-f]{8}-?(?:[0-9a-f]{4}-?){3}[0-9a-f]{12}$/i, "Invalid word id");
+
+export const updateWordSchema = z.object({
+  word: z.string().min(1).max(2000).optional(),
+  translation: z.string().max(100).optional(),
+  meaning: z.string().max(100).optional(),
+  example: z.string().max(100).optional(),
+});
+
+const normalizeNotionId = (id: string) => id.replace(/-/g, "").toLowerCase();
+
+export const isVocabularyPage = (page: PageObjectResponse) =>
+  page.parent.type === "data_source_id" &&
+  normalizeNotionId(page.parent.data_source_id) ===
+    normalizeNotionId(notionVocabularyDatabaseId);
 
 export function generateRandomWords(
   words: Omit<WordObject, "id">[],

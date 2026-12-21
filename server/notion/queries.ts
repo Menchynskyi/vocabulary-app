@@ -13,8 +13,11 @@ import {
   generateFilter,
   generateRandomWords,
   generateSorts,
+  isVocabularyPage,
+  notionPageIdSchema,
   notionVocabularyDatabaseId,
   parseWordResponse,
+  updateWordSchema,
 } from "./utils";
 import {
   PageObjectResponse,
@@ -125,13 +128,18 @@ export async function getLatestWord(nextCursor?: string) {
 }
 
 export async function getWordById(id: string) {
-  const response = await notionClient.pages.retrieve({ page_id: id });
-  return parseWordResponse(response as PageObjectResponse);
+  const response = (await notionClient.pages.retrieve({
+    page_id: notionPageIdSchema.parse(id),
+  })) as PageObjectResponse;
+
+  if (!isVocabularyPage(response)) throw new Error("Word not found");
+
+  return parseWordResponse(response);
 }
 
 export async function updateWord(
   id: string,
-  data: Partial<Omit<EditWordData, "notionId">>,
+  input: Partial<Omit<EditWordData, "notionId">>,
 ) {
   const user = auth();
   if (!user.userId) throw new Error("Unauthorized");
@@ -140,6 +148,8 @@ export async function updateWord(
   if (!fullUserData.privateMetadata?.canEdit)
     throw new Error("No permissions to edit cards");
 
+  const pageId = notionPageIdSchema.parse(id);
+  const data = updateWordSchema.parse(input);
   const properties: UpdatePageParameters["properties"] = {};
 
   if (data.word !== undefined)
@@ -151,9 +161,9 @@ export async function updateWord(
   if (data.example !== undefined)
     properties["Example"] = { rich_text: [{ text: { content: data.example } }] };
 
-  await notionClient.pages.update({ page_id: id, properties });
+  await notionClient.pages.update({ page_id: pageId, properties });
 
   revalidatePath("/");
-  revalidatePath(`/edit-card/${id}`);
+  revalidatePath(`/edit-card/${pageId}`);
   return true;
 }
