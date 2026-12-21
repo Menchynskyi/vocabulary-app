@@ -122,7 +122,6 @@ const generateJson = async <T>(
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
         responseMimeType: "application/json",
-        temperature: 0.3,
       },
     });
 
