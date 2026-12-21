@@ -44,18 +44,40 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
+  (
+    {
+      className,
+      variant,
+      size,
+      asChild = false,
+      loading = false,
+      disabled,
+      children,
+      ...props
+    },
+    ref,
+  ) => {
+    const classes = cn(buttonVariants({ variant, size, className }));
+
+    // Slot accepts exactly one child, so it cannot take the spinner as well
+    if (asChild) {
+      return (
+        <Slot className={classes} ref={ref} {...props}>
+          {children}
+        </Slot>
+      );
+    }
+
     return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
+      <button
+        className={classes}
         ref={ref}
         {...props}
-        disabled={props.loading || props.disabled}
+        disabled={loading || disabled}
       >
-        {!!props.loading && <Spinner className="mr-2" />}
-        {props.children}
-      </Comp>
+        {loading && <Spinner className="mr-2" />}
+        {children}
+      </button>
     );
   },
 );
