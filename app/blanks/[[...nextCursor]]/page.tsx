@@ -10,14 +10,15 @@ import {
 export default async function Blanks({
   params,
 }: {
-  params: { nextCursor: string[] };
+  params: Promise<{ nextCursor?: string[] }>;
 }) {
+  const { nextCursor: cursorParam } = await params;
   const cookieStore = await cookies();
   const fallbackSettings = await getDefaultCookieLikeSettings(cookieStore);
   const settings = await getEffectiveUserSettings(fallbackSettings);
   const difficulty = settings.blanks.blanksDifficulty;
 
-  const { word, nextCursor } = await getLatestWord(params.nextCursor?.[0]);
+  const { word, nextCursor } = await getLatestWord(cursorParam?.[0]);
   const { slotGroups, pureString } = transformStringToSlotGroups(
     word.word,
     difficulty,

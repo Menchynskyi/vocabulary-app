@@ -9,17 +9,18 @@ import {
 } from "@/server/db/queries";
 
 type CardsProps = {
-  searchParams: {
+  searchParams: Promise<{
     mode?: VocabularyMode;
-  };
+  }>;
 };
 
 export default async function Cards({ searchParams }: CardsProps) {
+  const { mode: modeParam } = await searchParams;
   const cookieStore = await cookies();
   const fallbackSettings = await getDefaultCookieLikeSettings(cookieStore);
   const settings = await getEffectiveUserSettings(fallbackSettings);
 
-  const mode = searchParams?.mode ?? VocabularyMode.latest;
+  const mode = modeParam ?? VocabularyMode.latest;
   const cardsLengthByMode = {
     [VocabularyMode.latest]: settings.cards.cardsListLatestLength,
     [VocabularyMode.random]: settings.cards.cardsListRandomLength,
@@ -30,8 +31,8 @@ export default async function Cards({ searchParams }: CardsProps) {
 
   return (
     <>
-      <CardsList cards={cards} vocabularyMode={searchParams?.mode} />
-      <VocabularyModeStatus vocabularyMode={searchParams?.mode} />
+      <CardsList cards={cards} vocabularyMode={modeParam} />
+      <VocabularyModeStatus vocabularyMode={modeParam} />
     </>
   );
 }

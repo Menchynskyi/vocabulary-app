@@ -88,7 +88,7 @@ export function Card({
   const nextMeaningButton = useMemo(() => {
     const buttonData: Record<
       string,
-      { tooltip: string; icon: JSX.Element; ariaLabel: string }
+      { tooltip: string; icon: React.JSX.Element; ariaLabel: string }
     > = {
       translation: {
         tooltip: "Show translation",

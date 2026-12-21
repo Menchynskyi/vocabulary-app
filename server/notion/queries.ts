@@ -28,13 +28,13 @@ import { EditWordData, VocabularyMode } from "@/types";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 
-function getNumberOfWords(
+async function getNumberOfWords(
   mode: VocabularyMode | undefined,
   listLengthOverride?: number,
-): number {
+): Promise<number> {
   if (listLengthOverride !== undefined) return listLengthOverride;
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const cardsLengthLatestMode = Number(cookieStore.get(cardsListLatestLengthCookie)?.value);
   const cardsLengthRandomMode = Number(cookieStore.get(cardsListRandomLengthCookie)?.value);
   const cardsLengthWeekMode = Number(
@@ -69,7 +69,7 @@ export async function getWords(
   mode = VocabularyMode.latest,
   listLengthOverride?: number,
 ) {
-  const numberOfWords = getNumberOfWords(mode, listLengthOverride);
+  const numberOfWords = await getNumberOfWords(mode, listLengthOverride);
 
   if (mode === "latest") {
     const response = await notionClient.dataSources.query({
@@ -141,10 +141,11 @@ export async function updateWord(
   id: string,
   input: Partial<Omit<EditWordData, "notionId">>,
 ) {
-  const user = auth();
+  const user = await auth();
   if (!user.userId) throw new Error("Unauthorized");
 
-  const fullUserData = await clerkClient.users.getUser(user.userId);
+  const client = await clerkClient();
+  const fullUserData = await client.users.getUser(user.userId);
   if (!fullUserData.privateMetadata?.canEdit)
     throw new Error("No permissions to edit cards");
 

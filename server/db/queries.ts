@@ -205,7 +205,7 @@ const getSanitizedGameSettings = (
 };
 
 export const getAuthorizedUserSettings = async (): Promise<AuthorizedUserSettings> => {
-  const user = auth();
+  const user = await auth();
 
   if (!user.userId) throw new Error("Unauthorized");
 
@@ -259,7 +259,7 @@ export const getAuthorizedUserSettings = async (): Promise<AuthorizedUserSetting
 export const upsertAuthorizedUserSettings = async (
   input: UpsertAuthorizedUserSettingsInput,
 ) => {
-  const user = auth();
+  const user = await auth();
 
   if (!user.userId) throw new Error("Unauthorized");
 
@@ -328,7 +328,7 @@ export const getEffectiveUserSettings = async (
     global: UserGlobalSettings;
   },
 ) => {
-  const user = auth();
+  const user = await auth();
 
   if (!user.userId) {
     return cookieSettings;
@@ -437,7 +437,7 @@ export const getDefaultCookieLikeSettings = async (
 };
 
 export const getUserBlanksStats = async (pageNumber: number, size = 20) => {
-  const user = auth();
+  const user = await auth();
 
   if (!user.userId) throw new Error("Unauthorized");
 
@@ -467,7 +467,7 @@ export const getUserBlanksStats = async (pageNumber: number, size = 20) => {
 };
 
 export const createUserBlanksStats = async (accuracy: number) => {
-  const user = auth();
+  const user = await auth();
 
   if (!user.userId) throw new Error("Unauthorized");
   if (!isValidPercentage(accuracy)) throw new Error("Invalid blanks stats");
@@ -508,7 +508,7 @@ export const createUserBlanksStats = async (accuracy: number) => {
 };
 
 export const getUserContextStats = async (pageNumber: number, size = 20) => {
-  const user = auth();
+  const user = await auth();
 
   if (!user.userId) throw new Error("Unauthorized");
 
@@ -584,7 +584,7 @@ export const createUserContextStats = async (accuracy: number) => {
 };
 
 export const createUserCardsStats = async (wordsCompleted: number) => {
-  const user = auth();
+  const user = await auth();
 
   if (!user.userId) throw new Error("Unauthorized");
   if (!isIntegerInRange(wordsCompleted, 1, 100)) {
@@ -615,7 +615,7 @@ export const createUserMatchUpStats = async ({
   mistakes,
   initialLives,
 }: MatchUpStatsPayload) => {
-  const user = auth();
+  const user = await auth();
 
   if (!user.userId) throw new Error("Unauthorized");
   if (
@@ -642,7 +642,7 @@ export const createUserMatchUpStats = async ({
 };
 
 export const getUserCardsDailyWords = async (pageNumber: number, size = 20) => {
-  const user = auth();
+  const user = await auth();
 
   if (!user.userId) throw new Error("Unauthorized");
 
@@ -699,7 +699,7 @@ export const getUserCardsDailyWords = async (pageNumber: number, size = 20) => {
 };
 
 export const getUserMatchUpStats = async (pageNumber: number, size = 20) => {
-  const user = auth();
+  const user = await auth();
 
   if (!user.userId) throw new Error("Unauthorized");
 
@@ -745,7 +745,7 @@ const monthLabels = [
 ];
 
 export const getUserGamesMonthlyUsageByYear = async (year: number) => {
-  const user = auth();
+  const user = await auth();
 
   if (!user.userId) throw new Error("Unauthorized");
 
@@ -812,7 +812,7 @@ export const getUserGamesMonthlyUsageByYear = async (year: number) => {
 };
 
 export const getUserGamesUsageYears = async () => {
-  const user = auth();
+  const user = await auth();
 
   if (!user.userId) throw new Error("Unauthorized");
 
@@ -844,14 +844,4 @@ export const getUserGamesUsageYears = async () => {
   contextRows.forEach((row) => availableYears.add(row.createdAt.getFullYear()));
 
   return [...availableYears].sort((a, b) => a - b);
-};
-
-export const getClosestYear = (year: number, availableYears: number[]) => {
-  if (availableYears.includes(year)) {
-    return year;
-  }
-
-  return availableYears.reduce((closest, current) =>
-    Math.abs(current - year) < Math.abs(closest - year) ? current : closest,
-  );
 };
