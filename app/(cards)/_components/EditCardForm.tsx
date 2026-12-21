@@ -19,6 +19,9 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
+// Zod otherwise tests whether it can use eval, which the CSP blocks and reports
+z.config({ jitless: true });
+
 const formSchema = z.object({
   word: z.string().min(1, "Word is required"),
   translation: z.string().max(100, "Translation is too long"),
