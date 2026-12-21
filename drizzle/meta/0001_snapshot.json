@@ -1,7 +1,5 @@
 {
-  "id": "08f935f7-b61f-419a-9b2c-0702aa5e478f",
-  "prevId": "228c8015-fd91-4b06-b445-41d1e07568c6",
-  "version": "6",
+  "version": "7",
   "dialect": "postgresql",
   "tables": {
     "public.vocabulary_blanks_stats": {
@@ -54,16 +52,27 @@
       },
       "indexes": {
         "user_id_index": {
-          "name": "user_id_index",
           "columns": [
-            "user_id"
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
           ],
-          "isUnique": false
+          "with": {},
+          "name": "user_id_index",
+          "isUnique": false,
+          "method": "btree",
+          "concurrently": false
         }
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false,
+      "checkConstraints": {}
     },
     "public.vocabulary_cards_stats": {
       "name": "vocabulary_cards_stats",
@@ -103,16 +112,27 @@
       },
       "indexes": {
         "cards_user_id_index": {
-          "name": "cards_user_id_index",
           "columns": [
-            "user_id"
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
           ],
-          "isUnique": false
+          "with": {},
+          "name": "cards_user_id_index",
+          "isUnique": false,
+          "method": "btree",
+          "concurrently": false
         }
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false,
+      "checkConstraints": {}
     },
     "public.vocabulary_match_up_stats": {
       "name": "vocabulary_match_up_stats",
@@ -164,16 +184,27 @@
       },
       "indexes": {
         "match_up_user_id_index": {
-          "name": "match_up_user_id_index",
           "columns": [
-            "user_id"
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
           ],
-          "isUnique": false
+          "with": {},
+          "name": "match_up_user_id_index",
+          "isUnique": false,
+          "method": "btree",
+          "concurrently": false
         }
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false,
+      "checkConstraints": {}
     },
     "public.vocabulary_user_settings": {
       "name": "vocabulary_user_settings",
@@ -220,31 +251,61 @@
       },
       "indexes": {
         "user_settings_user_id_index": {
-          "name": "user_settings_user_id_index",
           "columns": [
-            "user_id"
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
           ],
-          "isUnique": false
+          "with": {},
+          "name": "user_settings_user_id_index",
+          "isUnique": false,
+          "method": "btree",
+          "concurrently": false
         },
         "user_settings_user_game_unique_index": {
-          "name": "user_settings_user_game_unique_index",
           "columns": [
-            "user_id",
-            "game"
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "game",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
           ],
-          "isUnique": true
+          "with": {},
+          "name": "user_settings_user_game_unique_index",
+          "isUnique": true,
+          "method": "btree",
+          "concurrently": false
         }
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false,
+      "checkConstraints": {}
     }
   },
   "enums": {},
   "schemas": {},
   "_meta": {
-    "columns": {},
     "schemas": {},
-    "tables": {}
-  }
+    "tables": {},
+    "columns": {}
+  },
+  "id": "08f935f7-b61f-419a-9b2c-0702aa5e478f",
+  "prevId": "228c8015-fd91-4b06-b445-41d1e07568c6",
+  "sequences": {},
+  "policies": {},
+  "views": {},
+  "roles": {}
 }
