@@ -34,7 +34,9 @@ const clerkButtonVariants = cva(
 
 export function AuthProvider({ children, ...props }: NextClerkProviderProps) {
   return (
+    // Passes the auth state to client hooks on the first render
     <ClerkProvider
+      dynamic
       appearance={{
         elements: {
           rootBox: "rounded-md border overflow-hidden",

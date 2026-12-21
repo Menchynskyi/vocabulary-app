@@ -13,8 +13,11 @@ import {
   generateFilter,
   generateRandomWords,
   generateSorts,
+  isVocabularyPage,
+  notionPageIdSchema,
   notionVocabularyDatabaseId,
   parseWordResponse,
+  updateWordSchema,
 } from "./utils";
 import {
   PageObjectResponse,
@@ -25,13 +28,13 @@ import { EditWordData, VocabularyMode } from "@/types";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 
-function getNumberOfWords(
+async function getNumberOfWords(
   mode: VocabularyMode | undefined,
   listLengthOverride?: number,
-): number {
+): Promise<number> {
   if (listLengthOverride !== undefined) return listLengthOverride;
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const cardsLengthLatestMode = Number(cookieStore.get(cardsListLatestLengthCookie)?.value);
   const cardsLengthRandomMode = Number(cookieStore.get(cardsListRandomLengthCookie)?.value);
   const cardsLengthWeekMode = Number(
@@ -66,7 +69,7 @@ export async function getWords(
   mode = VocabularyMode.latest,
   listLengthOverride?: number,
 ) {
-  const numberOfWords = getNumberOfWords(mode, listLengthOverride);
+  const numberOfWords = await getNumberOfWords(mode, listLengthOverride);
 
   if (mode === "latest") {
     const response = await notionClient.dataSources.query({
@@ -125,21 +128,29 @@ export async function getLatestWord(nextCursor?: string) {
 }
 
 export async function getWordById(id: string) {
-  const response = await notionClient.pages.retrieve({ page_id: id });
-  return parseWordResponse(response as PageObjectResponse);
+  const response = (await notionClient.pages.retrieve({
+    page_id: notionPageIdSchema.parse(id),
+  })) as PageObjectResponse;
+
+  if (!isVocabularyPage(response)) throw new Error("Word not found");
+
+  return parseWordResponse(response);
 }
 
 export async function updateWord(
   id: string,
-  data: Partial<Omit<EditWordData, "notionId">>,
+  input: Partial<Omit<EditWordData, "notionId">>,
 ) {
-  const user = auth();
+  const user = await auth();
   if (!user.userId) throw new Error("Unauthorized");
 
-  const fullUserData = await clerkClient.users.getUser(user.userId);
+  const client = await clerkClient();
+  const fullUserData = await client.users.getUser(user.userId);
   if (!fullUserData.privateMetadata?.canEdit)
     throw new Error("No permissions to edit cards");
 
+  const pageId = notionPageIdSchema.parse(id);
+  const data = updateWordSchema.parse(input);
   const properties: UpdatePageParameters["properties"] = {};
 
   if (data.word !== undefined)
@@ -151,9 +162,9 @@ export async function updateWord(
   if (data.example !== undefined)
     properties["Example"] = { rich_text: [{ text: { content: data.example } }] };
 
-  await notionClient.pages.update({ page_id: id, properties });
+  await notionClient.pages.update({ page_id: pageId, properties });
 
   revalidatePath("/");
-  revalidatePath(`/edit-card/${id}`);
+  revalidatePath(`/edit-card/${pageId}`);
   return true;
 }

@@ -108,7 +108,7 @@ export function CardsList({ cards, vocabularyMode }: CardsListProps) {
 
         if (!blob) {
           const audioData = await getSynthesizedSpeech(
-            cards[currentCardIndex].word,
+            cards[currentCardIndex].notionId,
           );
           if (!audioData) throw new Error("No audio data");
 

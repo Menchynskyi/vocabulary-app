@@ -7,8 +7,8 @@ import {
 } from "@/constants/match-up";
 import { MatchUpSkeleton } from "./_components/MatchUpSkeleton";
 
-export default function Loading() {
-  const cookieStore = cookies();
+export default async function Loading() {
+  const cookieStore = await cookies();
   const value = Number(cookieStore.get(matchUpWordsCountCookie)?.value);
   const wordsCount = Number.isNaN(value)
     ? defaultMatchUpWordsCount

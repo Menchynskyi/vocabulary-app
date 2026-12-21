@@ -13,9 +13,9 @@ import { RetryRoundCountdown } from "./_components/RetryRoundCountdown";
 import { getCurrentUserCanUseAI } from "@/server/auth/queries";
 
 type ContextPageProps = {
-  searchParams: {
+  searchParams: Promise<{
     mode?: VocabularyMode;
-  };
+  }>;
 };
 
 const toHint = (
@@ -35,7 +35,7 @@ const toHint = (
 };
 
 export default async function ContextPage({ searchParams }: ContextPageProps) {
-  const user = auth();
+  const user = await auth();
   if (!user.userId) {
     throw new Error("Unauthorized");
   }
@@ -52,7 +52,7 @@ export default async function ContextPage({ searchParams }: ContextPageProps) {
     );
   }
 
-  const mode = searchParams?.mode ?? VocabularyMode.latest;
+  const { mode = VocabularyMode.latest } = await searchParams;
   const settings = await getAuthorizedUserSettings();
   const wordsCount =
     settings.context?.contextWordsCount ?? defaultContextWordsCount;

@@ -27,14 +27,14 @@ const getNumberOfRevealHints = (difficulty: BlanksDifficulty) => {
 
 type HintButtonProps = {
   revealLetter: () => void;
-  word: string;
+  notionId: string;
   value: string;
   difficulty: BlanksDifficulty;
 };
 
 export function HintButtons({
   revealLetter,
-  word,
+  notionId,
   value,
   difficulty,
 }: HintButtonProps) {
@@ -46,7 +46,7 @@ export function HintButtons({
 
   const handlePronounce = async () => {
     setIsAudioLoading(true);
-    const audioData = await getSynthesizedSpeech(word);
+    const audioData = await getSynthesizedSpeech(notionId);
     if (!audioData) return;
 
     playBufferAudio({ audioData });

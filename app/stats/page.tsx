@@ -16,13 +16,13 @@ import { GamesPopularityRadarChart } from "./_components/GamesPopularityRadarCha
 import { ContextAccuracyChart } from "./_components/ContextAccuracyChart";
 
 type StatsProps = {
-  searchParams: {
+  searchParams: Promise<{
     cardsPage?: string;
     matchUpPage?: string;
     blanksPage?: string;
     contextPage?: string;
     gamesYear?: string;
-  };
+  }>;
 };
 
 const getClosestYear = (year: number, availableYears: number[]) => {
@@ -41,12 +41,13 @@ export default async function Stats({ searchParams }: StatsProps) {
     return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
   };
 
-  const cardsPage = parsePositiveInt(searchParams.cardsPage, 1);
-  const matchUpPage = parsePositiveInt(searchParams.matchUpPage, 1);
-  const blanksPage = parsePositiveInt(searchParams.blanksPage, 1);
-  const contextPage = parsePositiveInt(searchParams.contextPage, 1);
+  const query = await searchParams;
+  const cardsPage = parsePositiveInt(query.cardsPage, 1);
+  const matchUpPage = parsePositiveInt(query.matchUpPage, 1);
+  const blanksPage = parsePositiveInt(query.blanksPage, 1);
+  const contextPage = parsePositiveInt(query.contextPage, 1);
   const currentYear = new Date().getFullYear();
-  const gamesYear = parsePositiveInt(searchParams.gamesYear, currentYear);
+  const gamesYear = parsePositiveInt(query.gamesYear, currentYear);
 
   const [
     cardsDailyWords,
